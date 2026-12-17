@@ -1,0 +1,15 @@
+# packages & caches
+elpa/
+eln-cache/
+auto-save-list/
+transient/
+.local/
+
+# backups & local state
+*~
+\#*\#
+tramp
+projects.eld
+recentf
+history
+ido.last
