@@ -58,7 +58,8 @@
 (set-face-attribute 'default nil :height 190)
 
 ;; keybinds
-(keymap-global-set "C-," #'other-frame)
+;; (keymap-global-set "C-," #'other-frame)
+(keymap-global-set "C-," #'other-window)
 (keymap-global-set "C-c o f" #'make-frame)
 (keymap-global-set "C-x k" #'kill-current-buffer)
 
