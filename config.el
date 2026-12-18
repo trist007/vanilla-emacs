@@ -18,11 +18,25 @@
 (use-package helm :ensure t)
 (use-package magit :ensure t :bind ("C-x g" . magit-status))
 (use-package dash :ensure t)
+(use-package corfu :ensure t :custom (corfu-auto t) :init (global-corfu-mode))
 (use-package vertico :ensure t :init (vertico-mode 1))
+(use-package hideshow :ensure nil :hook (c-mode . hs-minor-mode)
+  :bind (:map hs-minor-mode-map
+              ("C-c f" . hs-toggle-hiding)
+              ("C-c F" . hs-hide-all)
+              ("C-c S" . hs-show-all)))
+
+(use-package orderless :ensure t :custom
+  (completion-styles '(orderless basic))
+  (completion-category-defaults nil)
+  (completion-category-overrides '((file (styles partial-completion)))))
+
+(use-package diredfl :ensure t :hook (dired-mode . diredfl-mode))
+(use-package marginalia :ensure t :init (marginalia-mode 1))
+
 (use-package eglot :ensure nil :hook (c-mode . eglot-ensure))
 (add-hook 'eglot-managed-mode-hook
           (lambda () (eglot-inlay-hints-mode -1)))
-(use-package corfu :ensure t :init (global-corfu-mode))
 (setq corfu-auto t)
 (use-package doom-themes :ensure t :custom (doom-themes-enable-italic nil) :config (load-theme 'doom-tokyo-night t))
 
@@ -59,7 +73,8 @@
          ("\\.tese\\'" . glsl-mode)))
 
 ;; bookmarks file
-(setq bookmark-default-file (expand-file-name "bookmarks.eld" user-emacs-directory))
+(setq bookmark-default-file (expand-file-name "bookmarks.eld" user-emacs-directory)
+      bookmark-save-flag 1)
 
 ;; show the time
 (display-time-mode 1)
@@ -72,6 +87,8 @@
 (keymap-global-set "C-," #'other-window)
 (keymap-global-set "C-c o f" #'make-frame)
 (keymap-global-set "C-x k" #'kill-current-buffer)
+(keymap-global-set "C-c s /" #'consult-ripgrep)
+(keymap-global-set "C-c s f" #'consult-fd)
 
 ;; hel keybinds
 (hel-keymap-set hel-normal-state-map "*" #'isearch-forward-symbol-at-point)
@@ -163,6 +180,7 @@
          (default "* %?\n%U\n%a\n")
          (notes
           '(("e" "DoomEmacs note" "doomemacs")
+	    ("E" "Emacs note" "emacs")
             ("H" "Helheim note" "helheim")
             ("b" "Blender note" "blender")
             ("p" "SubstancePainter note" "substancepainter")
@@ -199,6 +217,17 @@
                      (file+headline ,(concat dir file ".org") "Inbox")
                      ,(or tmpl default)))
                  notes)))))
+
+;; S-Tab to collapse
+(defun my/tab-dwim ()
+  "Cycle Org visibility in Org buffers, otherwise go forward in xref history."
+  (interactive)
+  (if (derived-mode-p 'org-mode)
+      (call-interactively #'org-cycle)
+    (call-interactively #'xref-go-forward)))
+
+(with-eval-after-load 'hel
+  (define-key hel-normal-state-map (kbd "C-i") #'my/tab-dwim))
 
 ;; Snippets
 (defvar my/fixme-modes '(c++-mode c-mode asm-mode emacs-lisp-mode))
@@ -317,5 +346,3 @@
     (ansi-color-apply-on-region compilation-filter-start (point))))
 
 (add-hook 'compilation-filter-hook #'my/colorize-compilation)
-
-;; eglot
