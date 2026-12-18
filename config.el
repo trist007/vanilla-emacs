@@ -10,10 +10,20 @@
 
 ;; packages
 (use-package hel :ensure t :config (hel-mode))
+(use-package s :ensure t)
+(use-package hel-leader :vc (:url "https://github.com/anuvyklack/hel-leader.git" :rev "main") :after hel)
+(use-package which-key :ensure nil :config (setq which-key-idle-delay 0.3) (which-key-mode 1))
+(use-package which-key-posframe :ensure t :after which-key :config (setq which-key-posframe-poshandler #'posframe-poshandler-frame-bottom-right-corner) (which-key-posframe-mode 1))
+(use-package consult :ensure t)
 (use-package helm :ensure t)
 (use-package magit :ensure t :bind ("C-x g" . magit-status))
 (use-package dash :ensure t)
 (use-package vertico :ensure t :init (vertico-mode 1))
+(use-package eglot :ensure nil :hook (c-mode . eglot-ensure))
+(add-hook 'eglot-managed-mode-hook
+          (lambda () (eglot-inlay-hints-mode -1)))
+(use-package corfu :ensure t :init (global-corfu-mode))
+(setq corfu-auto t)
 (use-package doom-themes :ensure t :custom (doom-themes-enable-italic nil) :config (load-theme 'doom-tokyo-night t))
 
 ;; HLSL
@@ -55,13 +65,21 @@
 (display-time-mode 1)
 
 ;; set font size
-(set-face-attribute 'default nil :height 190)
+(set-face-attribute 'default nil :height 180)
 
 ;; keybinds
 ;; (keymap-global-set "C-," #'other-frame)
 (keymap-global-set "C-," #'other-window)
 (keymap-global-set "C-c o f" #'make-frame)
 (keymap-global-set "C-x k" #'kill-current-buffer)
+
+;; hel keybinds
+(hel-keymap-set hel-normal-state-map "*" #'isearch-forward-symbol-at-point)
+(hel-keymap-set hel-normal-state-map "C-e" #'end-of-line)
+
+(with-eval-after-load 'hel
+  (define-key hel-normal-state-map (kbd "C-o") #'xref-go-back)
+  (define-key hel-normal-state-map (kbd "C-i") #'xref-go-forward))
 
 ;; startup in bookmark code
 (defun my/jump-to-code ()
@@ -128,8 +146,11 @@
 (with-eval-after-load 'hel
   (setq hel-smooth-scroll nil))
 
+;; Also disable Emacs 29+ built-in pixel-scroll animation if active
+(pixel-scroll-precision-mode -1)
+
 ;; show line numbers
-(setq display-line-numbers-type t)
+(global-display-line-numbers-mode 1)
 
 ;; org mode
 (with-eval-after-load 'org
@@ -264,6 +285,27 @@
    '(magit-branch-current ((t :foreground "#9370db")))
    '(magit-branch-local   ((t :foreground "#ff0000")))))
 
+;; Mode-line color follows Hel state
+(defconst my/mode-line-colors
+  '((normal . "#1e35ff")   ; blue
+    (insert . "#782bff")   ; purple
+    (select . "#2a703e"))) ; green
+
+(defun my/update-mode-line-color (&rest _)
+  "Set the `mode-line' background according to the current Hel state."
+  (when (bound-and-true-p hel-mode)
+    (let* ((kind (cond ((eq hel-state 'insert) 'insert)
+                       ((bound-and-true-p hel--extend-selection) 'select)
+                       (t 'normal)))
+           (color (alist-get kind my/mode-line-colors)))
+      (unless (equal (face-attribute 'mode-line :background nil t) color)
+        (set-face-attribute 'mode-line nil :background color)
+        (set-face-attribute 'pulse-highlight-start-face nil :background "#ff69b4")
+        ))))
+
+(add-hook 'post-command-hook #'my/update-mode-line-color)
+(add-hook 'window-selection-change-functions #'my/update-mode-line-color)
+
 ;; custom-set-faces
 (my/apply-faces)
 
@@ -275,3 +317,5 @@
     (ansi-color-apply-on-region compilation-filter-start (point))))
 
 (add-hook 'compilation-filter-hook #'my/colorize-compilation)
+
+;; eglot
