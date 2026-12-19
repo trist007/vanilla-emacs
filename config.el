@@ -115,6 +115,20 @@
   (define-key hel-normal-state-map (kbd "C-o") #'xref-go-back)
   (define-key hel-normal-state-map (kbd "C-i") #'xref-go-forward))
 
+;; dired keybinds
+(with-eval-after-load 'dired
+  (keymap-set dired-mode-map "j" #'dired-next-line)
+  (keymap-set dired-mode-map "k" #'dired-previous-line)
+  (keymap-set dired-mode-map "C-j" #'dired-goto-file)
+  (keymap-set dired-mode-map "C-k" #'dired-do-kill-lines))
+
+;; magit keybinds
+(with-eval-after-load 'magit
+  (keymap-set magit-status-mode-map "C-j" #'magit-status-jump)
+  (keymap-set magit-status-mode-map "C-k" #'magit-discard)
+  (keymap-set magit-status-mode-map "j" #'magit-next-line)
+  (keymap-set magit-status-mode-map "k" #'magit-previous-line))
+  
 ;; startup in bookmark code
 (defun my/jump-to-code ()
   (bookmark-load bookmark-default-file t t)
