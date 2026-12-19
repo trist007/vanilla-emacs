@@ -1,8 +1,5 @@
 ;;; config.el -*- lexical-binding: t; no-byte-compile: t; -*-
 (require 'package)
-
-
-
 (setq package-archives '(("melpa"  . "https://melpa.org/packages/")
                          ("gnu"    . "https://elpa.gnu.org/packages/")
                          ("nongnu" . "https://elpa.nongnu.org/nongnu/")))
@@ -17,6 +14,26 @@
 (use-package consult :ensure t)
 (use-package helm :ensure t)
 (use-package magit :ensure t :bind ("C-x g" . magit-status))
+(use-package diff-hl :ensure t
+  :hook ((after-init . global-diff-hl-mode) (dired-mode . diff-hl-dired-mode) (magit-pre-refresh . diff-hl-magit-pre-refresh) (magit-post-refresh . diff-hl-magit-post-refresh))
+  :bind (("M-n" . diff-hl-next-hunk) ("M-p" . diff-hl-previous-hunk) ("C-c h r" . diff-hl-revert-hunk) ("C-c h s" . diff-hl-show-hunk) ("C-c h S" . diff-hl-stage-current-hunk))
+  :config (diff-hl-flydiff-mode 1) (unless (display-graphic-p) (diff-hl-margin-mode 1)))
+(use-package embark :ensure t
+  :bind (("C-." . embark-act) ("M-." . embark-dwim) ("C-h B" . embark-bindings))
+  :init (setq prefix-help-command #'embark-prefix-help-command))
+(use-package embark-consult :ensure t :after (embark consult) :hook (embark-collect-mode . consult-preview-at-point-mode))
+(use-package nerd-icons :ensure t)
+(use-package doom-modeline :ensure t :hook (after-init . doom-modeline-mode)
+  :custom
+  (doom-modeline-height 25)
+  (doom-modeline-buffer-file-name-style 'truncate-upto-project)
+  (doom-modeline-icon t)
+  (doom-modeline-minor-modes nil)
+  (doom-modeline-buffer-encoding nil)  ; hide UTF-8 / line-ending noise
+  (doom-modeline-vcs-max-length 20)
+  (doom-modeline-lsp t)                ; shows eglot status
+  :config (column-number-mode 1) (size-indication-mode 1))
+
 (use-package dash :ensure t)
 (use-package corfu :ensure t :custom (corfu-auto t) :init (global-corfu-mode))
 (use-package vertico :ensure t :init (vertico-mode 1))
