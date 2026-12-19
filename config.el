@@ -3,8 +3,6 @@
 (setq package-archives '(("melpa"  . "https://melpa.org/packages/")
                          ("gnu"    . "https://elpa.gnu.org/packages/")
                          ("nongnu" . "https://elpa.nongnu.org/nongnu/")))
-(package-initialize)
-
 ;; packages
 (use-package hel :ensure t :config (hel-mode))
 (use-package s :ensure t)
@@ -134,7 +132,7 @@
   (bookmark-load bookmark-default-file t t)
   (bookmark-jump "code"))
 
-(add-hook 'server-after-make-frame-hook #'my/jump-to-code)
+;; (add-hook 'server-after-make-frame-hook #'my/jump-to-code)
 
 ;; C-k kills-line in minibuffer
 (with-eval-after-load 'vertico
@@ -377,3 +375,16 @@
     (ansi-color-apply-on-region compilation-filter-start (point))))
 
 (add-hook 'compilation-filter-hook #'my/colorize-compilation)
+
+;; startup page
+(use-package dashboard
+  :ensure t
+  :config
+  (dashboard-setup-startup-hook)
+  (setq initial-buffer-choice (lambda () (get-buffer-create dashboard-buffer-name))
+        dashboard-startup-banner "~/.config/emacs/banner.txt"
+        dashboard-center-content t
+        dashboard-banner-logo-title "Welcome to Emacs"
+        dashboard-items '((recents   . 5)
+                          (projects  . 5)
+                          (bookmarks . 5))))

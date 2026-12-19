@@ -7,9 +7,9 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(package-selected-packages
-   '(consult corfu diff-hl diredfl doom-modeline doom-themes embark
-	     embark-consult glsl-mode hel hel-leader helm hlsl-mode
-	     magit nerd-icons orderless s slang-mode vertico
+   '(consult corfu dashboard diff-hl diredfl doom-modeline doom-themes
+	     embark embark-consult glsl-mode hel hel-leader helm
+	     hlsl-mode magit nerd-icons orderless s slang-mode vertico
 	     which-key-posframe))
  '(package-vc-selected-packages
    '((hel-leader :url "https://github.com/anuvyklack/hel-leader.git"))))
