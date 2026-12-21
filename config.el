@@ -199,11 +199,11 @@
   (keymap-set magit-status-mode-map "C-j" #'magit-status-jump)
   (keymap-set magit-status-mode-map "C-k" #'magit-discard)
   (keymap-set magit-status-mode-map "j" #'magit-next-line)
-  (keymap-set magit-status-mode-map "k" #'magit-previous-line))
+  (keymap-set magit-status-mode-map "k" #'magit-previous-line)
   (keymap-set magit-log-mode-map "j" #'magit-next-line)
-  (keymap-set magit-log-mode-map "k" #'magit-previous-line))
+  (keymap-set magit-log-mode-map "k" #'magit-previous-line)
   (keymap-set magit-log-mode-map "C-j" #'magit-log-move-to-revision)
-  (keymap-set magit-log-mode-map "C-k" #'magit-delete-thing)
+  (keymap-set magit-log-mode-map "C-k" #'magit-delete-thing))
   
 ;; startup in bookmark code
 (defun my/jump-to-code ()
@@ -476,3 +476,95 @@
         dashboard-items '((recents   . 5)
                           (projects  . 5)
                           (bookmarks . 5))))
+
+;; TODOs
+(defvar my/todo-ignore
+  '(".git"
+    "node_modules"
+    "build"
+    "out"
+    "*.o"
+    "*.dylib"
+    "*.so"
+    "*.dll"
+    "*.exe"
+    "cgltf.h"
+    "dr_flac.h"
+    "dr_wav.h"
+    "dr_mp3.h"
+    "stb_truetype.h"
+    "stb_image.h"
+    "stb_rect_pack.h"
+    "compile_commands.json")
+  "Dirs/files to skip when scanning for TODOs.")
+
+(defun my/todo-rg-globs ()
+  "Build rg -g exclude args from `my/todo-ignore'."
+  (mapconcat
+   (lambda (pat)
+     (format "-g '!%s'" pat))
+   my/todo-ignore
+   " "))
+
+(defun my/wing-root ()
+  "Return the wing project root for this OS."
+  (pcase system-type
+    ('darwin     "/Users/trist007/dev/wing")
+    ('gnu/linux  "/home/trist007/dev/wing")
+    ('windows-nt "C:/dev/wing")
+    (_           (expand-file-name "~/dev/wing"))))  ;; fallback
+
+(defun my/dashboard-project-todos ()
+  "Return TODO hits under the wing tree as \"file:line: text\" strings."
+  (let* ((root (my/wing-root))
+         (default-directory root)
+         (cmd (if (executable-find "rg")
+                  (format
+                   "rg -n --no-heading %s -e 'TODO|FIXME|XXX' ."
+                   (my/todo-rg-globs))
+                ;; grep fallback: only dir excludes (no globs)
+                (concat
+                 "grep -Rn"
+                 (mapconcat
+                  (lambda (pat)
+                    (if (string-match-p "/" pat)
+                        ""
+                      (format " --exclude-dir=%s --exclude=%s" pat pat)))
+                  my/todo-ignore
+                  "")
+                 " -E 'TODO|FIXME|XXX' .")))
+         (out (shell-command-to-string cmd))
+         (lines (seq-filter (lambda (s) (not (string-empty-p s)))
+                            (split-string out "\n" t))))
+    (mapcar
+     (lambda (line)
+       (if (string-match "^\\([^:]+\\):\\([0-9]+\\):\\(.*\\)$" line)
+           (let* ((rel  (match-string 1 line))
+                  (lnum (match-string 2 line))
+                  (text (match-string 3 line))
+                  (abs  (expand-file-name rel root)))
+             (format "%s:%s:%s" abs lnum text))
+         line))
+     lines)))
+
+(defun dashboard-insert-todos (list-size)
+  "Insert project TODOs on the dashboard."
+  (dashboard-insert-section
+   "TODOs:"
+   (my/dashboard-project-todos)
+   list-size
+   'todos
+   (dashboard-get-shortcut 'todos)
+   `(lambda (&rest _)
+      (let ((line ,el))
+        (when (string-match "^\\([^:]+\\):\\([0-9]+\\):" line)
+          (find-file (match-string 1 line))
+          (goto-char (point-min))
+          (forward-line (1- (string-to-number (match-string 2 line)))))))
+   (format "%s" el)))
+
+(add-to-list 'dashboard-item-generators '(todos . dashboard-insert-todos))
+(add-to-list 'dashboard-item-shortcuts '(todos . "t"))
+
+;; Append so it appears at the bottom
+(add-to-list 'dashboard-items '(todos . 15) t)
