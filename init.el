@@ -7,10 +7,11 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(package-selected-packages
-   '(consult corfu dashboard diff-hl diredfl doom-modeline doom-themes
-	     embark embark-consult glsl-mode hel hel-leader helm
-	     hlsl-mode magit nerd-icons orderless s slang-mode vertico
-	     which-key-posframe))
+   '(cape consult corfu dape dashboard deadgrep diff-hl diredfl
+	  doom-modeline doom-themes embark embark-consult glsl-mode
+	  hel hel-leader helm hlsl-mode json-mode magit nerd-icons
+	  orderless s slang-mode vertico vterm which-key-posframe
+	  yaml-mode))
  '(package-vc-selected-packages
    '((hel-leader :url "https://github.com/anuvyklack/hel-leader.git"))))
 (custom-set-faces
@@ -24,11 +25,13 @@
  '(centaur-tabs-selected-modified ((t (:background "#b22222" :foreground "#ffff00" :weight bold))))
  '(centaur-tabs-unselected ((t (:background "#4a0f0f" :foreground "#cccccc"))))
  '(centaur-tabs-unselected-modified ((t (:background "#4a0f0f" :foreground "#ffff00"))))
+ '(dashboard-text-banner ((t :foreground "#1e90ff")))
  '(diredfl-exec-priv ((t :foreground "#00ff00")))
  '(diredfl-number ((t :foreground "#ba55d3")))
  '(diredfl-read-priv ((t :foreground "#1e90ff")))
  '(diredfl-write-priv ((t :foreground "#a020f0")))
  '(eglot-highlight-symbol-face ((t :foreground "#ba55d3")))
+ '(eldoc-highlight-function-argument ((t :foreground "#ff0000" :weight bold)))
  '(font-lock-constant-face ((t :foreground "#adff2f")))
  '(font-lock-doc-markup-face ((t :foreground "#ff0000")))
  '(font-lock-function-call-face ((t :foreground "#1e90ff")))

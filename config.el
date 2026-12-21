@@ -7,9 +7,17 @@
 (use-package hel :ensure t :config (hel-mode))
 (use-package s :ensure t)
 (use-package hel-leader :vc (:url "https://github.com/anuvyklack/hel-leader.git" :rev "main") :after hel)
-(use-package which-key :ensure nil :config (setq which-key-idle-delay 0.3) (which-key-mode 1))
-(use-package which-key-posframe :ensure t :after which-key :config (setq which-key-posframe-poshandler #'posframe-poshandler-frame-bottom-right-corner) (which-key-posframe-mode 1))
+(use-package which-key :ensure nil :config (setq which-key-idle-delay 0.0) (which-key-mode 1))
+(use-package which-key-posframe :ensure t :after which-key :config (setq which-key-posframe-poshandler #'posframe-poshandler-window-bottom-right-corner) (which-key-posframe-mode 1))
+(setq which-key-posframe-border-width 1
+      which-key-max-display-columns 1
+      which-key-separator " → "
+      which-key-sort-order #'which-key-key-order-alpha
+      which-key-max-description-length 40)
+(set-face-attribute 'which-key-posframe-border nil :background "#888888")
 (use-package consult :ensure t)
+(use-package deadgrep :ensure t :bind ("<f5>" . deadgrep))
+(use-package ibuffer :ensure nil :bind ("C-x C-b" . ibuffer) :custom (ibuffer-expert t) (ibuffer-show-empty-filter-groups nil) :config (add-hook 'ibuffer-mode-hook #'ibuffer-auto-mode))
 (use-package helm :ensure t)
 (use-package magit :ensure t :bind ("C-x g" . magit-status))
 (use-package diff-hl :ensure t
@@ -34,12 +42,28 @@
 
 (use-package dash :ensure t)
 (use-package corfu :ensure t :custom (corfu-auto t) :init (global-corfu-mode))
+(use-package cape :init (add-hook 'completion-at-point-functions #'cape-file) (add-hook 'completion-at-point-functions #'cape-dabbrev))
 (use-package vertico :ensure t :init (vertico-mode 1))
 (use-package hideshow :ensure nil :hook (c-mode . hs-minor-mode)
   :bind (:map hs-minor-mode-map
               ("C-c f" . hs-toggle-hiding)
               ("C-c F" . hs-hide-all)
               ("C-c S" . hs-show-all)))
+
+;; fold region
+(defun my/hs-hide-region (beg end)
+  "Fold the active region with hideshow, leaving its first line visible."
+  (interactive "r")
+  (hs-life-goes-on
+   (save-excursion
+     (goto-char beg)
+     (let ((start (line-end-position)))
+       (hs-discard-overlays start end)
+       (hs-make-overlay start end 'code))))
+  (deactivate-mark))
+
+(with-eval-after-load 'hideshow
+  (keymap-set hs-minor-mode-map "C-c z f" #'my/hs-hide-region))
 
 (use-package orderless :ensure t :custom
   (completion-styles '(orderless basic))
@@ -52,6 +76,48 @@
 (use-package eglot :ensure nil :hook (c-mode . eglot-ensure))
 (add-hook 'eglot-managed-mode-hook
           (lambda () (eglot-inlay-hints-mode -1)))
+
+;; vterm
+(use-package vterm :ensure t :config (setq vterm-max-scrollback 10000))
+(setq vterm-shell "/bin/bash")
+(add-hook 'vterm-mode-hook
+          (lambda () (hel-local-mode -1))) ; verify the real name first
+
+;; get rid of top tool bar
+(tool-bar-mode -1)
+
+;; debugger
+(defun my/hide-cr ()
+  "Don't display ^M in this buffer."
+  (let ((table (or buffer-display-table (make-display-table))))
+    (aset table ?\r [])
+    (setq buffer-display-table table)))
+
+(use-package dape
+  :ensure t
+  :config
+  (setq dape-buffer-window-arrangement 'right)
+  (add-hook 'dape-repl-mode-hook #'my/hide-cr)
+  (add-to-list 'dape-configs
+               `(wing
+                 modes (c-mode c-ts-mode)
+                 command "/Library/Developer/CommandLineTools/usr/bin/lldb-dap"
+                 command-cwd "/Users/trist007/dev/wing/wing/bin"
+                 :type "lldb-dap"
+                 :request "launch"
+                 :cwd "/Users/trist007/dev/wing/wing/bin"
+                 :program "/Users/trist007/dev/wing/wing/bin/wing"
+                 :args ["vulkan"]
+                 :stopOnEntry nil))
+
+  (keymap-global-set "C-c d d" #'dape)
+  (keymap-global-set "C-c d b" #'dape-breakpoint-toggle)
+  (keymap-global-set "C-c d n" #'dape-next)
+  (keymap-global-set "C-c d s" #'dape-step-in)
+  (keymap-global-set "C-c d o" #'dape-step-out)
+  (keymap-global-set "C-c d c" #'dape-continue)
+  (keymap-global-set "C-c d q" #'dape-quit))
+
 (setq corfu-auto t)
 (use-package doom-themes :ensure t :custom (doom-themes-enable-italic nil) :config (load-theme 'doom-tokyo-night t))
 
@@ -86,6 +152,14 @@
          ("\\.comp\\'" . glsl-mode)
          ("\\.tesc\\'" . glsl-mode)
          ("\\.tese\\'" . glsl-mode)))
+
+(use-package yaml-mode
+  :ensure t
+  :mode ("\\.clangd\\'" "\\.clang-format\\'" "\\.clang-tidy\\'"))
+
+(use-package json-mode
+  :ensure t
+  :mode "\\.json\\'")
 
 ;; bookmarks file
 (setq bookmark-default-file (expand-file-name "bookmarks.eld" user-emacs-directory)
@@ -126,6 +200,10 @@
   (keymap-set magit-status-mode-map "C-k" #'magit-discard)
   (keymap-set magit-status-mode-map "j" #'magit-next-line)
   (keymap-set magit-status-mode-map "k" #'magit-previous-line))
+  (keymap-set magit-log-mode-map "j" #'magit-next-line)
+  (keymap-set magit-log-mode-map "k" #'magit-previous-line))
+  (keymap-set magit-log-mode-map "C-j" #'magit-log-move-to-revision)
+  (keymap-set magit-log-mode-map "C-k" #'magit-delete-thing)
   
 ;; startup in bookmark code
 (defun my/jump-to-code ()
@@ -215,7 +293,8 @@
             ("p" "SubstancePainter note" "substancepainter")
             ("x" "Graphics note" "graphics")
             ("P" "Performance note" "performance")
-            ("c" "Collision note" "collision")
+	    ("c" "Clangd note" "clangd")
+            ("O" "Collision note" "collision")
             ("f" "Phantom note" "phantom")
             ("r" "Reverse Engineering note" "reverseengineering")
             ("F" "Formulas note" "formulas")
@@ -304,8 +383,17 @@
   (interactive)
   (set-face-attribute 'font-lock-function-call-face nil :slant 'normal)
   (custom-set-faces
+
+   ;; yaml
+   '(font-lock-variable-name-face ((t :foreground "red")))
+   
+   ;; dashboard
+   '(dashboard-text-banner ((t :foreground "#1e90ff")))
+
+   ;; eldoc
+   '(eldoc-highlight-function-argument ((t :foreground "#ff0000" :weight bold)))
+   
    ;; tab bar
-   ;;'(tab-line-mode ((t (:background "#b22222" :foreground "#ffffff" :weight bold))))
    '(mode-line ((t (:background "#b22222" :foreground "#ffffff" :weight bold))))
 
    ;; tab bar (centaur-tabs)
