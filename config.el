@@ -3,12 +3,40 @@
 (setq package-archives '(("melpa"  . "https://melpa.org/packages/")
                          ("gnu"    . "https://elpa.gnu.org/packages/")
                          ("nongnu" . "https://elpa.nongnu.org/nongnu/")))
+
+;; OS detection
+(defconst my/is-mac (eq system-type 'darwin))
+(defconst my/is-linux (eq system-type 'gnu/linux))
+(defconst my/is-windows (eq system-type 'windows-nt))
+
+;; wing project paths
+(defconst my/wing-repo
+  (cond (my/is-windows "C:/dev/wing/")
+        (my/is-mac     "/Users/trist007/dev/wing/")
+        (t             "/home/trist007/dev/wing/")))
+
+(defconst my/wing-base (expand-file-name "wing/" my/wing-repo)
+  "Dir containing code/ and bin/.")
+
+(defun my/wing-root ()
+  "Find the wing code/ dir by walking up from the current buffer."
+  (or (locate-dominating-file default-directory
+                              (if my/is-windows "build.bat" "build.sh"))
+      (expand-file-name "code/" my/wing-base)))
+
+(defun my/wing-bin ()
+  (expand-file-name "bin/" my/wing-base))
+
 ;; packages
 (use-package hel :ensure t :config (hel-mode))
 (use-package s :ensure t)
 (use-package hel-leader :vc (:url "https://github.com/anuvyklack/hel-leader.git" :rev "main") :after hel)
 (use-package which-key :ensure nil :config (setq which-key-idle-delay 0.0) (which-key-mode 1))
-(use-package which-key-posframe :ensure t :after which-key :config (setq which-key-posframe-poshandler #'posframe-poshandler-window-bottom-right-corner) (which-key-posframe-mode 1))
+(use-package which-key-posframe :ensure t :after which-key
+  :config
+  (setq which-key-posframe-poshandler #'posframe-poshandler-window-bottom-right-corner)
+  (which-key-posframe-mode 1))
+
 (setq which-key-posframe-border-width 1
       which-key-max-display-columns 1
       which-key-separator " → "
@@ -21,7 +49,11 @@
 (use-package helm :ensure t)
 (use-package magit :ensure t :bind ("C-x g" . magit-status))
 (use-package diff-hl :ensure t
-  :hook ((after-init . global-diff-hl-mode) (dired-mode . diff-hl-dired-mode) (magit-pre-refresh . diff-hl-magit-pre-refresh) (magit-post-refresh . diff-hl-magit-post-refresh))
+  :hook
+  ((after-init . global-diff-hl-mode)
+   (dired-mode . diff-hl-dired-mode)
+   (magit-pre-refresh . diff-hl-magit-pre-refresh)
+   (magit-post-refresh . diff-hl-magit-post-refresh))
   :bind (("M-n" . diff-hl-next-hunk) ("M-p" . diff-hl-previous-hunk) ("C-c h r" . diff-hl-revert-hunk) ("C-c h s" . diff-hl-show-hunk) ("C-c h S" . diff-hl-stage-current-hunk))
   :config (diff-hl-flydiff-mode 1) (unless (display-graphic-p) (diff-hl-margin-mode 1)))
 (use-package embark :ensure t
@@ -42,7 +74,10 @@
 
 (use-package dash :ensure t)
 (use-package corfu :ensure t :custom (corfu-auto t) :init (global-corfu-mode))
-(use-package cape :init (add-hook 'completion-at-point-functions #'cape-file) (add-hook 'completion-at-point-functions #'cape-dabbrev))
+(use-package cape
+  :init
+  (add-hook 'completion-at-point-functions #'cape-file)
+  (add-hook 'completion-at-point-functions #'cape-dabbrev))
 (use-package vertico :ensure t :init (vertico-mode 1))
 (use-package hideshow :ensure nil :hook (c-mode . hs-minor-mode)
   :bind (:map hs-minor-mode-map
@@ -78,10 +113,11 @@
           (lambda () (eglot-inlay-hints-mode -1)))
 
 ;; vterm
-(use-package vterm :ensure t :config (setq vterm-max-scrollback 10000))
-(setq vterm-shell "/bin/bash")
-(add-hook 'vterm-mode-hook
-          (lambda () (hel-local-mode -1))) ; verify the real name first
+(unless my/is-windows
+  (use-package vterm :ensure t :config (setq vterm-max-scrollback 10000))
+  (setq vterm-shell "/bin/bash")
+  (add-hook 'vterm-mode-hook
+	    (lambda () (hel-local-mode -1))))
 
 ;; get rid of top tool bar
 (tool-bar-mode -1)
@@ -101,15 +137,18 @@
   (add-to-list 'dape-configs
                `(wing
                  modes (c-mode c-ts-mode)
-                 command "/Library/Developer/CommandLineTools/usr/bin/lldb-dap"
-                 command-cwd "/Users/trist007/dev/wing/wing/bin"
+                 command ,(if my/is-mac
+                              "/Library/Developer/CommandLineTools/usr/bin/lldb-dap"
+                            "lldb-dap")
+                 command-cwd ,(my/wing-bin)
                  :type "lldb-dap"
                  :request "launch"
-                 :cwd "/Users/trist007/dev/wing/wing/bin"
-                 :program "/Users/trist007/dev/wing/wing/bin/wing"
+                 :cwd ,(my/wing-bin)
+                 :program ,(expand-file-name (if my/is-windows "wing.exe" "wing")
+                                             (my/wing-bin))
                  :args ["vulkan"]
                  :stopOnEntry nil))
-
+  
   (keymap-global-set "C-c d d" #'dape)
   (keymap-global-set "C-c d b" #'dape-breakpoint-toggle)
   (keymap-global-set "C-c d n" #'dape-next)
@@ -119,7 +158,8 @@
   (keymap-global-set "C-c d q" #'dape-quit))
 
 (setq corfu-auto t)
-(use-package doom-themes :ensure t :custom (doom-themes-enable-italic nil) :config (load-theme 'doom-tokyo-night t))
+(use-package doom-themes :ensure t
+  :custom (doom-themes-enable-italic nil) :config (load-theme 'doom-tokyo-night t))
 
 ;; HLSL
 (use-package hlsl-mode
@@ -237,21 +277,24 @@
 (add-hook 'c-mode-hook #'my/c-indent-settings)
 
 ;; Wing build targets
-(defun my/wing-root ()
-  "Find the wing project's code/ dir by walking up from the current buffer."
-  (or (locate-dominating-file default-directory "build.sh")
-      "C:/dev/wing/wing/code/")) ;; fallback
-
-(defun my/wing-bin ()
-  "Find the wing project's code/ dir by walking up from the current buffer."
-  (or (locate-dominating-file default-directory "wing")
-      "C:/dev/wing/wing/bin/")) ;; fallback
-
 (defun my/wing-compile (cmd)
   (let ((default-directory (my/wing-root)))
     (compile cmd)))
 
-(defconst my/wing-build-keys
+(defconst my/wing-build-keys-windows
+  '(("M-m"      . "build game")
+    ("M-M"      . "build game2")
+    ("M-n"      . "debug d3d11")
+    ("M-N"      . "debug vulkan")
+    ("<f4>"     . "build engine")
+    ("<S-f4>"   . "build engine2")
+    ("<f3>"     . "build main")
+    ("<f1>"     . "clean")
+    ("<f2>"     . "run d3d11")
+    ("<S-f2>"   . "run vulkan")
+    ("<f5>"     . "build platano")))
+
+(defconst my/wing-build-keys-unix
   '(("M-m"      . "./build.sh game")
     ("M-n"      . "./debug.sh vulkan")
     ("<f4>"     . "./build.sh engine")
@@ -261,10 +304,13 @@
     ("<f5>"     . "./build.sh platano")))
 
 (with-eval-after-load 'cc-mode
-  (dolist (map (list c-mode-map c++-mode-map))
-    (pcase-dolist (`(,key . ,cmd) my/wing-build-keys)
-      (keymap-set map key
-                  (lambda () (interactive) (my/wing-compile cmd))))))
+  (let ((keys (if my/is-windows
+                  my/wing-build-keys-windows
+                my/wing-build-keys-unix)))
+    (dolist (map (list c-mode-map c++-mode-map))
+      (pcase-dolist (`(,key . ,cmd) keys)
+        (keymap-set map key
+                    (lambda () (interactive) (my/wing-compile cmd)))))))
 
 ;; disable smooth scrolling for faster scrolling
 (with-eval-after-load 'hel
@@ -279,10 +325,10 @@
 ;; org mode
 (with-eval-after-load 'org
   (setq org-directory
-        (if (eq system-type 'windows-nt) "C:/dev/org/" "~/dev/org/"))
+        (if my/is-windows "C:/dev/org/" "~/dev/org/"))
   (setq org-src-fontify-natively t
         org-src-tab-acts-natively t)
-
+  
   (let* ((dir (expand-file-name "gamedev/" org-directory))
          (default "* %?\n%U\n%a\n")
          (notes
@@ -470,7 +516,7 @@
   :config
   (dashboard-setup-startup-hook)
   (setq initial-buffer-choice (lambda () (get-buffer-create dashboard-buffer-name))
-        dashboard-startup-banner "~/.config/emacs/banner.txt"
+	dashboard-startup-banner (expand-file-name "banner.txt" user-emacs-directory)
         dashboard-center-content t
         dashboard-banner-logo-title "Welcome to Emacs"
         dashboard-items '((recents   . 5)
@@ -498,54 +544,27 @@
     "compile_commands.json")
   "Dirs/files to skip when scanning for TODOs.")
 
-(defun my/todo-rg-globs ()
-  "Build rg -g exclude args from `my/todo-ignore'."
-  (mapconcat
-   (lambda (pat)
-     (format "-g '!%s'" pat))
-   my/todo-ignore
-   " "))
-
-(defun my/wing-root ()
-  "Return the wing project root for this OS."
-  (pcase system-type
-    ('darwin     "/Users/trist007/dev/wing")
-    ('gnu/linux  "/home/trist007/dev/wing")
-    ('windows-nt "C:/dev/wing")
-    (_           (expand-file-name "~/dev/wing"))))  ;; fallback
-
 (defun my/dashboard-project-todos ()
-  "Return TODO hits under the wing tree as \"file:line: text\" strings."
-  (let* ((root (my/wing-root))
-         (default-directory root)
-         (cmd (if (executable-find "rg")
-                  (format
-                   "rg -n --no-heading %s -e 'TODO|FIXME|XXX' ."
-                   (my/todo-rg-globs))
-                ;; grep fallback: only dir excludes (no globs)
-                (concat
-                 "grep -Rn"
-                 (mapconcat
-                  (lambda (pat)
-                    (if (string-match-p "/" pat)
-                        ""
-                      (format " --exclude-dir=%s --exclude=%s" pat pat)))
-                  my/todo-ignore
-                  "")
-                 " -E 'TODO|FIXME|XXX' .")))
-         (out (shell-command-to-string cmd))
-         (lines (seq-filter (lambda (s) (not (string-empty-p s)))
-                            (split-string out "\n" t))))
-    (mapcar
-     (lambda (line)
-       (if (string-match "^\\([^:]+\\):\\([0-9]+\\):\\(.*\\)$" line)
-           (let* ((rel  (match-string 1 line))
-                  (lnum (match-string 2 line))
-                  (text (match-string 3 line))
-                  (abs  (expand-file-name rel root)))
-             (format "%s:%s:%s" abs lnum text))
-         line))
-     lines)))
+  "Return TODO hits under the wing tree as \"file:line:text\" strings.
+Requires ripgrep (rg) on PATH. Runs rg directly, with no shell, so it
+behaves the same on Windows, macOS, and Linux."
+  (when (executable-find "rg")
+    (let* ((default-directory my/wing-repo)
+           (args (append '("-n" "--no-heading" "-e" "TODO|FIXME|XXX")
+                         (mapcan (lambda (p) (list "-g" (concat "!" p)))
+                                 my/todo-ignore)
+                         '(".")))
+           ;; rg exits 1 when there are no matches; process-lines signals on that
+           (lines (ignore-errors (apply #'process-lines "rg" args))))
+      (mapcar
+       (lambda (line)
+         (if (string-match "^\\([^:]+\\):\\([0-9]+\\):\\(.*\\)$" line)
+             (format "%s:%s:%s"
+                     (expand-file-name (match-string 1 line) default-directory)
+                     (match-string 2 line)
+                     (match-string 3 line))
+           line))
+       lines))))
 
 (defun dashboard-insert-todos (list-size)
   "Insert project TODOs on the dashboard."
