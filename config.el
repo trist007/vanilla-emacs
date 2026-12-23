@@ -1,5 +1,15 @@
 ;;; config.el -*- lexical-binding: t; no-byte-compile: t; -*-
 (require 'package)
+
+;; (setq package-check-signature nil)
+
+(when (eq system-type 'windows-nt)
+  (let ((gpg "C:/msys64/usr/bin/gpg.exe"))  ; check with `where gpg`
+    (when (file-exists-p gpg)
+      (setq epg-gpg-program gpg
+            epg-gpgconf-program
+            (expand-file-name "gpgconf.exe" (file-name-directory gpg))))))
+
 (setq package-archives '(("melpa"  . "https://melpa.org/packages/")
                          ("gnu"    . "https://elpa.gnu.org/packages/")
                          ("nongnu" . "https://elpa.nongnu.org/nongnu/")))
@@ -74,7 +84,7 @@
 
 (use-package dash :ensure t)
 (use-package corfu :ensure t :custom (corfu-auto t) :init (global-corfu-mode))
-(use-package cape
+(use-package cape :ensure t
   :init
   (add-hook 'completion-at-point-functions #'cape-file)
   (add-hook 'completion-at-point-functions #'cape-dabbrev))
