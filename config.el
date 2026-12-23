@@ -67,7 +67,7 @@
   :bind (("M-n" . diff-hl-next-hunk) ("M-p" . diff-hl-previous-hunk) ("C-c h r" . diff-hl-revert-hunk) ("C-c h s" . diff-hl-show-hunk) ("C-c h S" . diff-hl-stage-current-hunk))
   :config (diff-hl-flydiff-mode 1) (unless (display-graphic-p) (diff-hl-margin-mode 1)))
 (use-package embark :ensure t
-  :bind (("C-." . embark-act) ("M-." . embark-dwim) ("C-h B" . embark-bindings))
+  :bind (("M-o" . embark-act) ("M-." . embark-dwim) ("C-h B" . embark-bindings))
   :init (setq prefix-help-command #'embark-prefix-help-command))
 (use-package embark-consult :ensure t :after (embark consult) :hook (embark-collect-mode . consult-preview-at-point-mode))
 (use-package nerd-icons :ensure t)
@@ -159,13 +159,13 @@
                  :args ["vulkan"]
                  :stopOnEntry nil))
   
-  (keymap-global-set "C-c d d" #'dape)
-  (keymap-global-set "C-c d b" #'dape-breakpoint-toggle)
-  (keymap-global-set "C-c d n" #'dape-next)
-  (keymap-global-set "C-c d s" #'dape-step-in)
-  (keymap-global-set "C-c d o" #'dape-step-out)
-  (keymap-global-set "C-c d c" #'dape-continue)
-  (keymap-global-set "C-c d q" #'dape-quit))
+  (keymap-global-set "<f8>" #'dape)
+  (keymap-global-set "<f9>" #'dape-breakpoint-toggle)
+  (keymap-global-set "<f10>" #'dape-next)
+  (keymap-global-set "<f11>" #'dape-step-in)
+  (keymap-global-set "<f12>" #'dape-step-out)
+  (keymap-global-set "S-<f10>" #'dape-continue)
+  (keymap-global-set "S-<f8>" #'dape-quit))
 
 (setq corfu-auto t)
 (use-package doom-themes :ensure t
@@ -224,6 +224,7 @@
 ;; keybinds
 ;; (keymap-global-set "C-," #'other-frame)
 (keymap-global-set "C-," #'other-window)
+(keymap-global-set "C-." #'other-frame)
 (keymap-global-set "C-c o f" #'make-frame)
 (keymap-global-set "C-x k" #'kill-current-buffer)
 (keymap-global-set "C-c s /" #'consult-ripgrep)
@@ -297,11 +298,11 @@
     ("M-n"      . "debug d3d11")
     ("M-N"      . "debug vulkan")
     ("<f4>"     . "build engine")
-    ("<S-f4>"   . "build engine2")
+    ("S-<f4>"   . "build engine2")
     ("<f3>"     . "build main")
     ("<f1>"     . "clean")
     ("<f2>"     . "run d3d11")
-    ("<S-f2>"   . "run vulkan")
+    ("S-<f2>"   . "run vulkan")
     ("<f5>"     . "build platano")))
 
 (defconst my/wing-build-keys-unix
@@ -342,9 +343,7 @@
   (let* ((dir (expand-file-name "gamedev/" org-directory))
          (default "* %?\n%U\n%a\n")
          (notes
-          '(("e" "DoomEmacs note" "doomemacs")
-	    ("E" "Emacs note" "emacs")
-            ("H" "Helheim note" "helheim")
+          '(("e" "Emacs note" "emacs")
             ("b" "Blender note" "blender")
             ("p" "SubstancePainter note" "substancepainter")
             ("x" "Graphics note" "graphics")
@@ -357,7 +356,6 @@
             ("i" "MicroUI note" "microui")
             ("s" "Shader note" "shaders")
             ("t" "Troubleshooting note" "troubleshooting")
-            ("G" "OpenGL note" "opengl")
             ("v" "Vulkan note" "vulkan")
             ("d" "D3D11 note" "d3d11")
             ("n" ".NET note" "dotnet")
