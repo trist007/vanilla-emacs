@@ -107,8 +107,23 @@
        (hs-make-overlay start end 'code))))
   (deactivate-mark))
 
+(defun my/hs-show-region ()
+  "Unfold the hideshow fold(s) on the current line."
+  (interactive)
+  (let (found)
+    (dolist (ov (overlays-in (line-beginning-position)
+                             (1+ (line-end-position))))
+      (when (overlay-get ov 'hs)
+        (delete-overlay ov)
+        (setq found t)))
+    (unless found
+      (message "No fold on this line"))))
+
 (with-eval-after-load 'hideshow
   (keymap-set hs-minor-mode-map "C-c z f" #'my/hs-hide-region))
+
+(with-eval-after-load 'hideshow
+  (keymap-set hs-minor-mode-map "C-c z d" #'my/hs-show-region))
 
 (use-package orderless :ensure t :custom
   (completion-styles '(orderless basic))
