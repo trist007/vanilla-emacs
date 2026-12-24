@@ -83,7 +83,9 @@
   :config (column-number-mode 1) (size-indication-mode 1))
 
 (use-package dash :ensure t)
-(use-package corfu :ensure t :custom (corfu-auto t) :init (global-corfu-mode))
+(use-package corfu :ensure t
+  :custom (corfu-auto t) (corfu-auto-delay 0.1) (corfu-auto-prefix 2) (corfu-cycle t)
+  :init (global-corfu-mode))
 (use-package cape :ensure t
   :init
   (add-hook 'completion-at-point-functions #'cape-file)
