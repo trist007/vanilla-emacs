@@ -54,6 +54,7 @@
       which-key-max-description-length 40)
 (set-face-attribute 'which-key-posframe-border nil :background "#888888")
 (use-package consult :ensure t)
+(use-package deadgrep :ensure t)
 (use-package wgrep :ensure t)
 (use-package consult-eglot :ensure t :after (consult eglot)
   :bind ("C-c s s" . consult-eglot-symbols))
@@ -251,6 +252,7 @@
 (keymap-global-set "C-x k" #'kill-current-buffer)
 (keymap-global-set "C-c s /" #'consult-ripgrep)
 (keymap-global-set "C-c s f" #'consult-fd)
+(keymap-global-set "C-c s d" #'deadgrep)
 
 ;; hel keybinds
 (hel-keymap-set hel-normal-state-map "*" #'isearch-forward-symbol-at-point)
