@@ -1,7 +1,7 @@
 ;;; config.el -*- lexical-binding: t; no-byte-compile: t; -*-
 (require 'package)
 
-;; (setq package-check-signature nil)
+(setq package-check-signature nil)
 
 (when (eq system-type 'windows-nt)
   (let ((gpg "C:/msys64/usr/bin/gpg.exe"))  ; check with `where gpg`
@@ -54,9 +54,10 @@
       which-key-max-description-length 40)
 (set-face-attribute 'which-key-posframe-border nil :background "#888888")
 (use-package consult :ensure t)
-(use-package deadgrep :ensure t :bind ("<f5>" . deadgrep))
+(use-package wgrep :ensure t)
+(use-package consult-eglot :ensure t :after (consult eglot)
+  :bind ("C-c s s" . consult-eglot-symbols))
 (use-package ibuffer :ensure nil :bind ("C-x C-b" . ibuffer) :custom (ibuffer-expert t) (ibuffer-show-empty-filter-groups nil) :config (add-hook 'ibuffer-mode-hook #'ibuffer-auto-mode))
-(use-package helm :ensure t)
 (use-package magit :ensure t :bind ("C-x g" . magit-status))
 (use-package diff-hl :ensure t
   :hook
@@ -64,7 +65,11 @@
    (dired-mode . diff-hl-dired-mode)
    (magit-pre-refresh . diff-hl-magit-pre-refresh)
    (magit-post-refresh . diff-hl-magit-post-refresh))
-  :bind (("M-n" . diff-hl-next-hunk) ("M-p" . diff-hl-previous-hunk) ("C-c h r" . diff-hl-revert-hunk) ("C-c h s" . diff-hl-show-hunk) ("C-c h S" . diff-hl-stage-current-hunk))
+  :bind (("C-c h n" . diff-hl-next-hunk)
+         ("C-c h p" . diff-hl-previous-hunk)
+         ("C-c h r" . diff-hl-revert-hunk)
+         ("C-c h s" . diff-hl-show-hunk)
+         ("C-c h S" . diff-hl-stage-current-hunk))
   :config (diff-hl-flydiff-mode 1) (unless (display-graphic-p) (diff-hl-margin-mode 1)))
 (use-package embark :ensure t
   :bind (("M-o" . embark-act) ("M-." . embark-dwim) ("C-h B" . embark-bindings))
@@ -84,8 +89,9 @@
 
 (use-package dash :ensure t)
 (use-package corfu :ensure t
-  :custom (corfu-auto t) (corfu-auto-delay 0.1) (corfu-auto-prefix 2) (corfu-cycle t)
+  :custom (corfu-auto t)
   :init (global-corfu-mode))
+(with-eval-after-load 'corfu (corfu-popupinfo-mode 1))
 (use-package cape :ensure t
   :init
   (add-hook 'completion-at-point-functions #'cape-file)
@@ -184,7 +190,6 @@
   (keymap-global-set "S-<f10>" #'dape-continue)
   (keymap-global-set "S-<f8>" #'dape-quit))
 
-(setq corfu-auto t)
 (use-package doom-themes :ensure t
   :custom (doom-themes-enable-italic nil) :config (load-theme 'doom-tokyo-night t))
 
@@ -423,12 +428,6 @@
      ("\\<\\(STUDY\\)"     1 'font-lock-study-face t)
      ("\\<\\(IMPORTANT\\)" 1 'font-lock-important-face t)
      ("\\<\\(NOTE\\)"      1 'font-lock-note-face t))))
-
-(with-eval-after-load 'hl-todo
-  (setq hl-todo-keyword-faces
-        (cons '("NOTE" . "Red")
-              (assoc-delete-all "NOTE"
-                                (assoc-delete-all "TODO" hl-todo-keyword-faces)))))
 
 (defun my/insert-note-comment ()
   (interactive)

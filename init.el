@@ -7,10 +7,11 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(package-selected-packages
-   '(cape corfu dape dashboard deadgrep diff-hl diredfl doom-modeline
-	  doom-themes embark-consult glsl-mode hel-leader helm
-	  hlsl-mode json-mode magit marginalia orderless slang-mode
-	  vertico which-key-posframe yaml-mode))
+   '(cape consult-eglot corfu dape dashboard deadgrep diff-hl diredfl
+	  doom-modeline doom-themes embark-consult glsl-mode
+	  hel-leader helm hlsl-mode json-mode magit marginalia
+	  orderless slang-mode vertico wgrep which-key-posframe
+	  yaml-mode))
  '(package-vc-selected-packages
    '((slang-mode :url "https://github.com/k1ngst0m/slang-mode")
      (hlsl-mode :url "https://github.com/xeechou/hlsl-mode.el")
