@@ -234,6 +234,9 @@
 (setq bookmark-default-file (expand-file-name "bookmarks.eld" user-emacs-directory)
       bookmark-save-flag 1)
 
+;; kill whole line
+(setq kill-whole-line t)
+
 ;; show the time
 (display-time-mode 1)
 
@@ -249,8 +252,8 @@
 (keymap-global-set "C-c s /" #'consult-ripgrep)
 (keymap-global-set "C-c s f" #'consult-fd)
 (keymap-global-set "C-c s d" #'deadgrep)
-;; (keymap-global-set "C-S-f" #'forward-sexp)
-;; (keymap-global-set "M-F" #'backward-sexp)
+(keymap-global-set "C-S-f" #'forward-sexp)
+(keymap-global-set "M-F" #'backward-sexp)
 
 ;; dired keybinds
 (with-eval-after-load 'dired
@@ -444,7 +447,7 @@
   (custom-set-faces
 
    ;; yaml
-   '(font-lock-variable-name-face ((t :foreground "red")))
+   ;; '(font-lock-variable-name-face ((t :foreground "red")))
    
    ;; dashboard
    '(dashboard-text-banner ((t :foreground "#1e90ff")))
@@ -454,6 +457,7 @@
    
    ;; mode-line
    '(mode-line ((t (:background "#1f4fbf" :foreground "#ffffff" :weight bold))))
+   '(mode-line-active ((t (:background "#1f4fbf" :foreground "#ffffff" :weight bold))))
 
    ;; tab bar (centaur-tabs)
    '(centaur-tabs-default             ((t (:background "#b22222" :foreground "#ffffff"))))
