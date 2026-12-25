@@ -38,9 +38,7 @@
   (expand-file-name "bin/" my/wing-base))
 
 ;; packages
-(use-package hel :ensure t :config (hel-mode))
 (use-package s :ensure t)
-(use-package hel-leader :vc (:url "https://github.com/anuvyklack/hel-leader.git" :rev "main") :after hel)
 (use-package which-key :ensure nil :config (setq which-key-idle-delay 0.0) (which-key-mode 1))
 (use-package which-key-posframe :ensure t :after which-key
   :config
@@ -149,9 +147,7 @@
 ;; vterm
 (unless my/is-windows
   (use-package vterm :ensure t :config (setq vterm-max-scrollback 10000))
-  (setq vterm-shell "/bin/bash")
-  (add-hook 'vterm-mode-hook
-	    (lambda () (hel-local-mode -1))))
+  (setq vterm-shell "/bin/bash"))
 
 ;; get rid of top tool bar
 (tool-bar-mode -1)
@@ -256,14 +252,6 @@
 ;; (keymap-global-set "C-S-f" #'forward-sexp)
 ;; (keymap-global-set "M-F" #'backward-sexp)
 
-;; hel keybinds
-(hel-keymap-set hel-normal-state-map "*" #'isearch-forward-symbol-at-point)
-(hel-keymap-set hel-normal-state-map "C-e" #'end-of-line)
-
-(with-eval-after-load 'hel
-  (define-key hel-normal-state-map (kbd "C-o") #'xref-go-back)
-  (define-key hel-normal-state-map (kbd "C-i") #'xref-go-forward))
-
 ;; dired keybinds
 (with-eval-after-load 'dired
   (keymap-set dired-mode-map "j" #'dired-next-line)
@@ -353,10 +341,6 @@
         (keymap-set map key
                     (lambda () (interactive) (my/wing-compile cmd)))))))
 
-;; disable smooth scrolling for faster scrolling
-(with-eval-after-load 'hel
-  (setq hel-smooth-scroll nil))
-
 ;; Also disable Emacs 29+ built-in pixel-scroll animation if active
 (pixel-scroll-precision-mode -1)
 
@@ -417,9 +401,6 @@
   (if (derived-mode-p 'org-mode)
       (call-interactively #'org-cycle)
     (call-interactively #'xref-go-forward)))
-
-(with-eval-after-load 'hel
-  (define-key hel-normal-state-map (kbd "C-i") #'my/tab-dwim))
 
 ;; Snippets
 (defvar my/fixme-modes '(c++-mode c-mode asm-mode emacs-lisp-mode))
@@ -508,27 +489,6 @@
    '(magit-branch-remote  ((t :foreground "#9370db")))
    '(magit-branch-current ((t :foreground "#9370db")))
    '(magit-branch-local   ((t :foreground "#ff0000")))))
-
-;; Mode-line color follows Hel state
-(defconst my/mode-line-colors
-  '((normal . "#1e35ff")   ; blue
-    (insert . "#782bff")   ; purple
-    (select . "#2a703e"))) ; green
-
-(defun my/update-mode-line-color (&rest _)
-  "Set the `mode-line' background according to the current Hel state."
-  (when (bound-and-true-p hel-mode)
-    (let* ((kind (cond ((eq hel-state 'insert) 'insert)
-                       ((bound-and-true-p hel--extend-selection) 'select)
-                       (t 'normal)))
-           (color (alist-get kind my/mode-line-colors)))
-      (unless (equal (face-attribute 'mode-line :background nil t) color)
-        (set-face-attribute 'mode-line nil :background color)
-        (set-face-attribute 'pulse-highlight-start-face nil :background "#ff69b4")
-        ))))
-
-(add-hook 'post-command-hook #'my/update-mode-line-color)
-(add-hook 'window-selection-change-functions #'my/update-mode-line-color)
 
 ;; custom-set-faces
 (my/apply-faces)
