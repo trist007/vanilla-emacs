@@ -452,8 +452,8 @@
    ;; eldoc
    '(eldoc-highlight-function-argument ((t :foreground "#ff0000" :weight bold)))
    
-   ;; tab bar
-   '(mode-line ((t (:background "#b22222" :foreground "#ffffff" :weight bold))))
+   ;; mode-line
+   '(mode-line ((t (:background "#1f4fbf" :foreground "#ffffff" :weight bold))))
 
    ;; tab bar (centaur-tabs)
    '(centaur-tabs-default             ((t (:background "#b22222" :foreground "#ffffff"))))
@@ -512,8 +512,8 @@
         dashboard-center-content t
         dashboard-banner-logo-title "Welcome to Emacs"
         dashboard-items '((recents   . 5)
-                          (projects  . 5)
-                          (bookmarks . 5))))
+                          (projects  . 2)
+                          (bookmarks . 10))))
 
 ;; TODOs
 (defvar my/todo-ignore
@@ -579,3 +579,4 @@ behaves the same on Windows, macOS, and Linux."
 
 ;; Append so it appears at the bottom
 (add-to-list 'dashboard-items '(todos . 15) t)
+ 
