@@ -253,8 +253,8 @@
 (keymap-global-set "C-c s /" #'consult-ripgrep)
 (keymap-global-set "C-c s f" #'consult-fd)
 (keymap-global-set "C-c s d" #'deadgrep)
-;; (keymap-global-set "C-S-f" #'forward-sexp)
-;; (keymap-global-set "M-F" #'backward-sexp)
+(keymap-global-set "C-S-f" #'forward-sexp)
+(keymap-global-set "M-S-f" #'backward-sexp)
 
 ;; hel keybinds
 (hel-keymap-set hel-normal-state-map "*" #'isearch-forward-symbol-at-point)
