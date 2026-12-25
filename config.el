@@ -253,6 +253,8 @@
 (keymap-global-set "C-c s /" #'consult-ripgrep)
 (keymap-global-set "C-c s f" #'consult-fd)
 (keymap-global-set "C-c s d" #'deadgrep)
+;; (keymap-global-set "C-S-f" #'forward-sexp)
+;; (keymap-global-set "M-F" #'backward-sexp)
 
 ;; hel keybinds
 (hel-keymap-set hel-normal-state-map "*" #'isearch-forward-symbol-at-point)
@@ -278,7 +280,11 @@
   (keymap-set magit-log-mode-map "j" #'magit-next-line)
   (keymap-set magit-log-mode-map "k" #'magit-previous-line)
   (keymap-set magit-log-mode-map "C-j" #'magit-log-move-to-revision)
-  (keymap-set magit-log-mode-map "C-k" #'magit-delete-thing))
+  (keymap-set magit-log-mode-map "C-k" #'magit-delete-thing)
+  (keymap-set magit-revision-mode-map "j" #'magit-next-line)
+  (keymap-set magit-revision-mode-map "k" #'magit-previous-line)
+  (keymap-set magit-revision-mode-map "C-j" #'magit-revision-jump)
+  (keymap-set magit-revision-mode-map "C-k" #'magit-delete-thing))
   
 ;; startup in bookmark code
 (defun my/jump-to-code ()
