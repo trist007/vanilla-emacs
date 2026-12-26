@@ -144,6 +144,22 @@
 (add-hook 'eglot-managed-mode-hook
           (lambda () (eglot-inlay-hints-mode -1)))
 
+;; jumper
+(defvar my/recording-jump nil)
+
+(defun my/record-jump (&rest _)
+  (unless my/recording-jump
+    (let ((my/recording-jump t))
+      (better-jumper-set-jump))))
+
+(use-package better-jumper
+  :ensure t
+  :config
+  (better-jumper-mode 1)
+  (advice-add 'push-mark :before #'my/record-jump)
+  (keymap-global-set "C-<" #'better-jumper-jump-backward)
+  (keymap-global-set "C->" #'better-jumper-jump-forward))
+
 ;; vterm
 (unless my/is-windows
   (use-package vterm :ensure t :config (setq vterm-max-scrollback 10000))
@@ -294,6 +310,7 @@
               tab-width 2
               indent-tabs-mode nil)
   (c-set-offset 'inclass 2)
+  (c-toggle-comment-style -1)
   (c-set-offset 'substatement-open 0)
   (c-set-offset 'inline-open 0)
   (c-set-offset 'block-open 0)
