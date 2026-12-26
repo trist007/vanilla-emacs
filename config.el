@@ -261,6 +261,8 @@
 
 ;; keybinds
 ;; (keymap-global-set "C-," #'other-frame)
+(with-eval-after-load 'org
+  (keymap-unset org-mode-map "C-," t))
 (keymap-global-set "C-," #'other-window)
 (keymap-global-set "C-." #'other-frame)
 (keymap-global-set "C-c o f" #'make-frame)
@@ -463,8 +465,8 @@
   (set-face-attribute 'font-lock-function-call-face nil :slant 'normal)
   (custom-set-faces
 
-   ;; yaml
-   ;; '(font-lock-variable-name-face ((t :foreground "red")))
+   ;; variables
+   '(font-lock-variable-name-face ((t :foreground "#c0caf5")))
    
    ;; dashboard
    '(dashboard-text-banner ((t :foreground "#1e90ff")))
