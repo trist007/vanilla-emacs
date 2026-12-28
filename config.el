@@ -203,6 +203,8 @@
 (use-package doom-themes :ensure t
   :custom (doom-themes-enable-italic nil) :config (load-theme 'doom-tokyo-night t))
 
+(use-package spacemacs-theme :ensure t)
+
 ;; HLSL
 (use-package hlsl-mode
   :vc (:url "https://github.com/xeechou/hlsl-mode.el")
@@ -460,9 +462,12 @@
    '(centaur-tabs-active-bar-face     ((t (:background "#ffffff"))))
    
    ;; eglot
-   '(eglot-highlight-symbol-face ((t :foreground "#ba55d3")))
+   ;;'(eglot-highlight-symbol-face ((t :foreground "#ba55d3")))
+   (setq eglot-ignored-server-capabilities '(:documentHighlightProvider))
    '(font-lock-constant-face       ((t :foreground "#adff2f")))
-   '(font-lock-function-call-face  ((t :foreground "#1e90ff")))
+   '(font-lock-function-call-face  ((t :foreground "#ff0000")))
+   '(eglot-semantic-function       ((t :foreground "#ff0000")))
+   '(eglot-semantic-defaultLibrary ((t :foreground "#ff0000")))
    '(font-lock-type-face           ((t :foreground "#1e90ff")))
    
    ;; dired

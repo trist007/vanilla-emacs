@@ -35,12 +35,19 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
+ '(custom-safe-themes
+   '("4594d6b9753691142f02e67b8eb0fda7d12f6cc9f1299a49b819312d6addad1d"
+     "9af2b1c0728d278281d87dc91ead7f5d9f2287b1ed66ec8941e97ab7a6ab73c0"
+     "01f347a923dd21661412d4c5a7c7655bf17fb311b57ddbdbd6fce87bd7e58de6"
+     "062e022e2471d403913ce5adf402455875f3812df45e7fb327d1e89c382b69c9"
+     default))
  '(package-selected-packages
    '(better-jumper cape consult-eglot corfu dape dashboard deadgrep
 		   diff-hl diredfl doom-modeline doom-themes
 		   embark-consult glsl-mode hel-leader helm hlsl-mode
 		   json-mode magit marginalia orderless slang-mode
-		   vertico wgrep which-key-posframe yaml-mode))
+		   spacemacs-theme vertico wgrep which-key-posframe
+		   yaml-mode))
  '(package-vc-selected-packages
    '((slang-mode :url "https://github.com/k1ngst0m/slang-mode")
      (hlsl-mode :url "https://github.com/xeechou/hlsl-mode.el")
