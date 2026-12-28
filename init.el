@@ -1,5 +1,34 @@
 ;;; init.el -*- lexical-binding: t; no-byte-compile: t; -*-
 (load (expand-file-name "config.el" user-emacs-directory))
+
+;; Make startup faster
+(setq package-enable-at-startup nil
+      file-name-hander-alist nil
+      message-log-max 16384
+      gc-cons-threshold 402653184
+      gc-cons-percentage 0.6
+      auto-window-vscroll nil
+      package--init-file-ensured t)
+
+(add-hook 'after-init-hook
+	  '(lambda()
+	     (setq gc-cons-threshold 800000
+		   gc-cons-percentage 0.1)
+	     (garbage-collect)) t)
+
+(setq ring-bell-function 'ignore
+      use-dialog-box nil
+      echo-keystroke 0.5)
+
+(tool-bar-mode -1)
+(menu-bar-mode -1)
+(scroll-bar-mode -1)
+
+(defalias 'yes-or-no-p 'y-or-n-p)
+(setq confirm-kill-processes nil)
+(desktop-save-mode t)
+(save-place-mode t)
+
 ;;; init.el ends here
 (custom-set-variables
  ;; custom-set-variables was added by Custom.
@@ -38,7 +67,7 @@
  '(font-lock-doc-markup-face ((t :foreground "#ff0000")))
  '(font-lock-function-call-face ((t :foreground "#1e90ff")))
  '(font-lock-type-face ((t :foreground "#1e90ff")))
- '(font-lock-variable-name-face ((t :foreground "red")))
+ '(font-lock-variable-name-face ((t :foreground "#c0caf5")))
  '(magit-branch-current ((t :foreground "#9370db")))
  '(magit-branch-local ((t :foreground "#ff0000")))
  '(magit-branch-remote ((t :foreground "#9370db")))

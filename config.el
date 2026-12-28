@@ -165,9 +165,6 @@
   (use-package vterm :ensure t :config (setq vterm-max-scrollback 10000))
   (setq vterm-shell "/bin/bash"))
 
-;; get rid of top tool bar
-(tool-bar-mode -1)
-
 ;; debugger
 (defun my/hide-cr ()
   "Don't display ^M in this buffer."
@@ -273,28 +270,6 @@
 (keymap-global-set "C-S-f" #'forward-sexp)
 (keymap-global-set "M-F" #'backward-sexp)
 
-;; dired keybinds
-(with-eval-after-load 'dired
-  (keymap-set dired-mode-map "j" #'dired-next-line)
-  (keymap-set dired-mode-map "k" #'dired-previous-line)
-  (keymap-set dired-mode-map "C-j" #'dired-goto-file)
-  (keymap-set dired-mode-map "C-k" #'dired-do-kill-lines))
-
-;; magit keybinds
-(with-eval-after-load 'magit
-  (keymap-set magit-status-mode-map "C-j" #'magit-status-jump)
-  (keymap-set magit-status-mode-map "C-k" #'magit-discard)
-  (keymap-set magit-status-mode-map "j" #'magit-next-line)
-  (keymap-set magit-status-mode-map "k" #'magit-previous-line)
-  (keymap-set magit-log-mode-map "j" #'magit-next-line)
-  (keymap-set magit-log-mode-map "k" #'magit-previous-line)
-  (keymap-set magit-log-mode-map "C-j" #'magit-log-move-to-revision)
-  (keymap-set magit-log-mode-map "C-k" #'magit-delete-thing)
-  (keymap-set magit-revision-mode-map "j" #'magit-next-line)
-  (keymap-set magit-revision-mode-map "k" #'magit-previous-line)
-  (keymap-set magit-revision-mode-map "C-j" #'magit-revision-jump)
-  (keymap-set magit-revision-mode-map "C-k" #'magit-delete-thing))
-  
 ;; startup in bookmark code
 (defun my/jump-to-code ()
   (bookmark-load bookmark-default-file t t)
@@ -366,9 +341,6 @@
 ;; Also disable Emacs 29+ built-in pixel-scroll animation if active
 (pixel-scroll-precision-mode -1)
 
-;; show line numbers
-(global-display-line-numbers-mode 1)
-
 ;; org mode
 (with-eval-after-load 'org
   (setq org-directory
@@ -391,6 +363,7 @@
             ("F" "Formulas note" "formulas")
             ("i" "MicroUI note" "microui")
             ("s" "Shader note" "shaders")
+	    ("G" "Git note" "git")
             ("t" "Troubleshooting note" "troubleshooting")
             ("v" "Vulkan note" "vulkan")
             ("d" "D3D11 note" "d3d11")
