@@ -272,6 +272,23 @@
 (keymap-global-set "C-S-f" #'forward-sexp)
 (keymap-global-set "M-F" #'backward-sexp)
 
+(defun my/open-line-above ()
+  "Open a new indented line above the current line and move point there."
+  (interactive)
+  (beginning-of-line)          ; make sure we don't split the line
+  (open-line 1)
+  (indent-according-to-mode))
+
+(defun my/open-line-below ()
+  "Open a new indented line below without touching the current line."
+  (interactive)
+  (end-of-line)
+  (insert "\n")
+  (indent-according-to-mode))
+
+(keymap-global-set "C-S-o" #'my/open-line-above)
+(keymap-global-set "C-o" #'my/open-line-below)
+
 ;; startup in bookmark code
 (defun my/jump-to-code ()
   (bookmark-load bookmark-default-file t t)
@@ -310,10 +327,10 @@
     (compile cmd)))
 
 (defconst my/wing-build-keys-windows
-  '(("M-m"      . "build game")
-    ("M-M"      . "build game2")
-    ("M-n"      . "debug d3d11")
-    ("M-N"      . "debug vulkan")
+  '(("M-n"      . "build game")
+    ("M-N"      . "build game2")
+    ("<f6>"     . "debug d3d11")
+    ("S-<f6>"   . "debug vulkan")
     ("<f4>"     . "build engine")
     ("S-<f4>"   . "build engine2")
     ("<f3>"     . "build main")
@@ -323,8 +340,8 @@
     ("<f5>"     . "build platano")))
 
 (defconst my/wing-build-keys-unix
-  '(("M-m"      . "./build.sh game")
-    ("M-n"      . "./debug.sh vulkan")
+  '(("M-n"      . "./build.sh game")
+    ("<f6>"     . "./debug.sh vulkan")
     ("<f4>"     . "./build.sh engine")
     ("<f3>"     . "./build.sh main")
     ("<f1>"     . "./clean.sh")
@@ -465,9 +482,10 @@
    ;;'(eglot-highlight-symbol-face ((t :foreground "#ba55d3")))
    (setq eglot-ignored-server-capabilities '(:documentHighlightProvider))
    '(font-lock-constant-face       ((t :foreground "#adff2f")))
-   '(font-lock-function-call-face  ((t :foreground "#ff0000")))
-   '(eglot-semantic-function       ((t :foreground "#ff0000")))
-   '(eglot-semantic-defaultLibrary ((t :foreground "#ff0000")))
+   '(font-lock-function-call-face  ((t :foreground "#ff99e0")))
+   '(eglot-semantic-function       ((t :foreground "#ff99e0")))
+   '(eglot-semantic-defaultLibrary ((t :foreground "#ff99e0")))
+   
    '(font-lock-type-face           ((t :foreground "#1e90ff")))
    
    ;; dired
