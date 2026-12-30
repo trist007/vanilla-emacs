@@ -88,9 +88,17 @@
 
 (use-package dash :ensure t)
 (use-package corfu :ensure t
-  :custom (corfu-auto t)
+  :custom (corfu-auto nil)
   :init (global-corfu-mode))
 (with-eval-after-load 'corfu (corfu-popupinfo-mode 1))
+
+(use-package completion-preview
+  :ensure nil  ; built into Emacs
+  :hook (prog-mode . completion-preview-mode)
+  :bind (:map completion-preview-active-mode-map
+              ("M-p" . completion-preview-next-candidate)
+              ("M-P" . completion-preview-prev-candidate)))
+
 (use-package cape :ensure t
   :init
   (add-hook 'completion-at-point-functions #'cape-file)
