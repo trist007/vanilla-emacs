@@ -211,8 +211,6 @@
 (use-package doom-themes :ensure t
   :custom (doom-themes-enable-italic nil) :config (load-theme 'doom-tokyo-night t))
 
-(use-package spacemacs-theme :ensure t)
-
 ;; HLSL
 (use-package hlsl-mode
   :vc (:url "https://github.com/xeechou/hlsl-mode.el")

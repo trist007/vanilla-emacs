@@ -69,10 +69,12 @@
  '(diredfl-read-priv ((t :foreground "#1e90ff")))
  '(diredfl-write-priv ((t :foreground "#a020f0")))
  '(eglot-highlight-symbol-face ((t :foreground "#ba55d3")))
+ '(eglot-semantic-defaultLibrary ((t :foreground "#ff99e0")))
+ '(eglot-semantic-function ((t :foreground "#ff99e0")))
  '(eldoc-highlight-function-argument ((t :foreground "#ff0000" :weight bold)))
  '(font-lock-constant-face ((t :foreground "#adff2f")))
  '(font-lock-doc-markup-face ((t :foreground "#ff0000")))
- '(font-lock-function-call-face ((t :foreground "#1e90ff")))
+ '(font-lock-function-call-face ((t :foreground "#ff99e0")))
  '(font-lock-type-face ((t :foreground "#1e90ff")))
  '(font-lock-variable-name-face ((t :foreground "#c0caf5")))
  '(magit-branch-current ((t :foreground "#9370db")))
@@ -85,3 +87,9 @@
  '(marginalia-size ((t :foreground "#ba55d3")))
  '(mode-line ((t (:background "#1f4fbf" :foreground "#ffffff" :weight bold))))
  '(mode-line-active ((t (:background "#1f4fbf" :foreground "#ffffff" :weight bold)))))
+
+(setq doc-view-pdf->png-converter-function
+      #'doc-view-pdf->png-converter-mupdf
+      doc-view-pdfdraw-program "mutool")
+
+(setq max-image-size nil)   ; remove the size limit
