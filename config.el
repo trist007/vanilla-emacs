@@ -168,7 +168,24 @@
   (keymap-global-set "C-<" #'better-jumper-jump-backward)
   (keymap-global-set "C->" #'better-jumper-jump-forward))
 
-;; vterm
+(defun my/mini-frame-over-window ()
+  "Place the mini-frame over the middle of the window being acted on."
+  (pcase-let* ((win (or (minibuffer-selected-window) (selected-window)))
+               (`(,left ,top ,right ,bottom) (window-pixel-edges win))
+               (width (round (* 0.8 (- right left)))))
+    `((left . ,(+ left (/ (- right left width) 2)))
+      (top . ,(+ top (/ (- bottom top) 2) (* -5 (frame-char-height))))
+      (width . (text-pixels . ,width))
+      (child-frame-border-width . 2))))
+
+(use-package mini-frame
+  :ensure t
+  :custom
+  (mini-frame-show-parameters #'my/mini-frame-over-window)
+  :config
+  (mini-frame-mode 1))
+
+;; Vterm
 (unless my/is-windows
   (use-package vterm :ensure t :config (setq vterm-max-scrollback 10000))
   (setq vterm-shell "/bin/bash"))
@@ -466,6 +483,8 @@
    ;; variables
    '(font-lock-variable-name-face ((t :foreground "#c0caf5")))
    
+   '(child-frame-border ((t :background "#888888")))
+
    ;; dashboard
    '(dashboard-text-banner ((t :foreground "#1e90ff")))
 

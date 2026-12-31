@@ -45,9 +45,9 @@
    '(better-jumper cape consult-eglot corfu dape dashboard deadgrep
 		   diff-hl diredfl doom-modeline doom-themes
 		   embark-consult glsl-mode hel-leader helm hlsl-mode
-		   json-mode magit marginalia orderless slang-mode
-		   spacemacs-theme vertico wgrep which-key-posframe
-		   yaml-mode))
+		   json-mode magit marginalia mini-frame orderless
+		   slang-mode spacemacs-theme vertico wgrep
+		   which-key-posframe yaml-mode))
  '(package-vc-selected-packages
    '((slang-mode :url "https://github.com/k1ngst0m/slang-mode")
      (hlsl-mode :url "https://github.com/xeechou/hlsl-mode.el")
