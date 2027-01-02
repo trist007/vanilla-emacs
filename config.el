@@ -201,10 +201,11 @@
   :ensure t
   :config
   (setq dape-buffer-window-arrangement 'right)
+  (setq dape-debug t)
   (add-hook 'dape-repl-mode-hook #'my/hide-cr)
   (add-to-list 'dape-configs
                `(wing
-                 modes (c-mode c-ts-mode)
+                 modes (c-mode)
                  command ,(if my/is-mac
                               "/Library/Developer/CommandLineTools/usr/bin/lldb-dap"
                             "lldb-dap")
@@ -215,15 +216,15 @@
                  :program ,(expand-file-name (if my/is-windows "wing.exe" "wing")
                                              (my/wing-bin))
                  :args ["vulkan"]
-                 :stopOnEntry nil))
+                 :stopOnEntry t))
   
-  (keymap-global-set "<f8>" #'dape)
+  (keymap-global-set "<f8>" #'dape-restart)
+  (keymap-global-set "S-<f8>" #'dape)
   (keymap-global-set "<f9>" #'dape-breakpoint-toggle)
   (keymap-global-set "<f10>" #'dape-next)
   (keymap-global-set "<f11>" #'dape-step-in)
   (keymap-global-set "<f12>" #'dape-step-out)
-  (keymap-global-set "S-<f10>" #'dape-continue)
-  (keymap-global-set "S-<f8>" #'dape-quit))
+  (keymap-global-set "S-<f10>" #'dape-continue))
 
 (use-package doom-themes :ensure t
   :custom (doom-themes-enable-italic nil) :config (load-theme 'doom-tokyo-night t))
@@ -393,35 +394,33 @@
   (let* ((dir (expand-file-name "gamedev/" org-directory))
          (default "* %?\n%U\n%a\n")
          (notes
-          '(("e" "Emacs note" "emacs")
-            ("b" "Blender note" "blender")
-            ("p" "SubstancePainter note" "substancepainter")
-            ("x" "Graphics note" "graphics")
-            ("P" "Performance note" "performance")
-	    ("c" "Clangd note" "clangd")
-            ("O" "Collision note" "collision")
-            ("f" "Phantom note" "phantom")
-            ("r" "Reverse Engineering note" "reverseengineering")
-            ("F" "Formulas note" "formulas")
-            ("i" "MicroUI note" "microui")
-            ("s" "Shader note" "shaders")
-	    ("G" "Git note" "git")
-            ("t" "Troubleshooting note" "troubleshooting")
-            ("v" "Vulkan note" "vulkan")
-            ("d" "D3D11 note" "d3d11")
-            ("n" ".NET note" "dotnet")
-            ("m" "Math note" "math")
-            ("D" "DOS note" "dosdev")
-            ("o" "Org note" "orgmode")
-            ("w" "Wing note" "wing"
-             "* %?\n%U\n%a\n**Tasks:** [/]\n  - [ ] ")
-            ("C" "C note" "c")
-            ("A" "Advanced C note" "advanced-c")
-            ("+" "C++ note" "cpp")
+          '(("C" "Advanced C note" "advanced-c")
+	    ("a" "Amiga OS note" "amigaos")
+            ("b" "Assembly note" "assembly")
+            ("B" "Blender note" "blender"b)
             ("#" "C# note" "c-sharp")
-            ("a" "Assembly note" "assembly")
-            ("h" "Git note" "git")
-            ("g" "Gotcha" "gotchas"))))
+            ("c" "C note" "c")
+	    ("l" "Cl note" "cl")
+	    ("L" "Clangd note" "clangd")
+            ("O" "Collision note" "collision")
+            ("+" "C++ note" "cpp")
+            ("d" "D3D11 note" "d3d11")
+            ("D" "DOS note" "dosdev")
+            ("n" ".NET note" "dotnet")
+            ("e" "Emacs note" "emacs")
+            ("f" "Formulas note" "formulas")
+	    ("g" "Git note" "git")
+            ("G" "Gotcha" "gotchas")
+            ("x" "Graphics note" "graphics")
+	    ("h" "Helheim note" "helheim")
+            ("o" "Org note" "orgmode")
+            ("p" "Performance note" "performance")
+            ("r" "Reverse Engineering note" "reverseengineering")
+            ("s" "Shader note" "shaders")
+            ("P" "SubstancePainter note" "substancepainter")
+            ("v" "Vulkan note" "vulkan")
+            ("w" "Wing note" "wing"
+             "* %?\n%U\n%a\n**Tasks:** [/]\n  - [ ] "))))
     (setq org-capture-templates
           (cons '("g" "Gamedev note...")
                 (mapcar
@@ -430,6 +429,14 @@
                      (file+headline ,(concat dir file ".org") "Inbox")
                      ,(or tmpl default)))
                  notes)))))
+
+(defun my/capture-gamedev ()
+  "Open org-capture directly in gamedev menu."
+  (interactive)
+  (setq unread-command-events (listify-key-sequence "g"))
+  (org-capture))
+
+(keymap-global-set "C-c g" #'my/capture-gamedev)
 
 ;; S-Tab to collapse
 (defun my/tab-dwim ()
@@ -624,3 +631,6 @@ behaves the same on Windows, macOS, and Linux."
 ;; Append so it appears at the bottom
 (add-to-list 'dashboard-items '(todos . 15) t)
  
+;; disable command key + w which kills the frame
+(when (eq system-type 'darwin)
+  (keymap-global-unset "s-w" t))
