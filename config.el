@@ -229,6 +229,22 @@
 (use-package doom-themes :ensure t
   :custom (doom-themes-enable-italic nil) :config (load-theme 'doom-tokyo-night t))
 
+;; custom searches
+(defun my/rg-wing-dir (subdir)
+  "Run `consult-ripgrep' in SUBDIR of the wing code directory."
+  (consult-ripgrep (expand-file-name subdir (expand-file-name "code/" my/wing-base))))
+
+(defun my/rg-vulkan ()
+  (interactive)
+  (my/rg-wing-dir "vulkan/"))
+
+(defun my/rg-d3d11 ()
+  (interactive)
+  (my/rg-wing-dir "d3d11/"))
+
+(keymap-global-set "C-c s v" #'my/rg-vulkan)
+(keymap-global-set "C-c s d" #'my/rg-d3d11)
+
 ;; HLSL
 (use-package hlsl-mode
   :vc (:url "https://github.com/xeechou/hlsl-mode.el")
@@ -292,7 +308,7 @@
 (keymap-global-set "C-x k" #'kill-current-buffer)
 (keymap-global-set "C-c s /" #'consult-ripgrep)
 (keymap-global-set "C-c s f" #'consult-fd)
-(keymap-global-set "C-c s d" #'deadgrep)
+(keymap-global-set "C-c s D" #'deadgrep)
 (keymap-global-set "C-S-f" #'forward-sexp)
 (keymap-global-set "M-F" #'backward-sexp)
 
